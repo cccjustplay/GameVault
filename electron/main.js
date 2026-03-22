@@ -3,6 +3,21 @@ const path = require('path');
 const fs = require('fs');
 const { spawn, exec } = require('child_process');
 
+// 获取数据目录路径（运行路径下的 data 目录）
+function getDataDir() {
+  const isDev = !app.isPackaged;
+  const dataDir = isDev 
+    ? path.join(__dirname, '../data')  // 开发模式：项目根目录
+    : path.join(path.dirname(process.execPath), 'data');  // 生产模式：exe 所在目录
+  
+  // 确保目录存在
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  
+  return dataDir;
+}
+
 // 计算文件夹大小
 async function getFolderSize(folderPath) {
   let totalSize = 0;
@@ -261,8 +276,7 @@ ipcMain.handle('extract-exe-icon', async (event, exePath) => {
 // 获取游戏列表
 ipcMain.handle('get-games', async () => {
   try {
-    const userDataPath = app.getPath('userData');
-    const gamesFile = path.join(userDataPath, 'games.json');
+    const gamesFile = path.join(getDataDir(), 'games.json');
     if (fs.existsSync(gamesFile)) {
       const data = fs.readFileSync(gamesFile, 'utf8');
       return JSON.parse(data);
@@ -277,8 +291,7 @@ ipcMain.handle('get-games', async () => {
 // 保存游戏列表
 ipcMain.handle('save-games', async (event, games) => {
   try {
-    const userDataPath = app.getPath('userData');
-    const gamesFile = path.join(userDataPath, 'games.json');
+    const gamesFile = path.join(getDataDir(), 'games.json');
     fs.writeFileSync(gamesFile, JSON.stringify(games, null, 2));
     return { success: true };
   } catch (error) {
