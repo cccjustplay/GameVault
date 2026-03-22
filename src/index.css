@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Electron 窗口拖拽区域 */
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+/* 拖拽区域内的按钮需要禁用拖拽 */
+.drag-region button {
+  -webkit-app-region: no-drag;
+}
+
+/* 确保输入框等交互元素不被拖拽影响 */
+.drag-region input,
+.drag-region textarea,
+.drag-region select {
+  -webkit-app-region: no-drag;
+}
